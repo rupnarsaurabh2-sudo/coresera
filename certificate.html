@@ -12,7 +12,7 @@
     .controls {
       background: #111827; color: #fff; padding: 16px 20px; border-radius: 12px;
       width: 297mm; max-width: 100%; margin-bottom: 18px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px; align-items: end;
     }
     .field { display: flex; flex-direction: column; gap: 4px; }
@@ -22,11 +22,14 @@
       background: #1f2937; color: #fff; font-size: 13px; width: 100%;
     }
     .field input:focus, .field select:focus { outline: none; border-color: #3b82f6; }
+    .btn-group { display: flex; gap: 8px; }
     .btn {
-      background: #0056d2; color: #fff; border: none; padding: 10px 16px; border-radius: 6px;
-      font-weight: 700; cursor: pointer; font-size: 13px; width: 100%; height: 36px;
+      background: #0056d2; color: #fff; border: none; padding: 10px 12px; border-radius: 6px;
+      font-weight: 700; cursor: pointer; font-size: 12.5px; flex: 1; height: 36px; text-align: center;
     }
     .btn:hover { background: #00419e; }
+    .btn-green { background: #16a34a; }
+    .btn-green:hover { background: #15803d; }
 
     .cert-page {
       width: 297mm; height: 210mm; background: #ffffff; position: relative; overflow: hidden;
@@ -79,7 +82,7 @@
     }
     .val-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #4b5563; margin-bottom: 4px; }
     .val-code { font-size: 12px; font-weight: 700; color: #111827; font-family: monospace; }
-    .val-id { font-size: 11px; color: #0056d2; font-weight: 600; margin-top: 2px; }
+    .val-id { font-size: 11px; color: #0056d2; font-weight: 700; margin-top: 3px; }
 
     .qr-block { display: flex; flex-direction: column; align-items: center; }
     .qr-block img { width: 92px; height: 92px; border: 1px solid #d1d5db; padding: 4px; background: #fff; border-radius: 6px; }
@@ -120,8 +123,11 @@
       <input id="inUrl" type="text" oninput="renderLive()" />
     </div>
     <div class="field">
-      <label>&nbsp;</label>
-      <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+      <label>Actions</label>
+      <div class="btn-group">
+        <button class="btn btn-green" onclick="testVerify()">Test Verify</button>
+        <button class="btn" onclick="window.print()">Save PDF</button>
+      </div>
     </div>
   </div>
 
@@ -141,12 +147,12 @@
 
     <div class="body-content">
       <div class="intro-text">We certify that the student:</div>
-      <div class="student-name" id="cStudent">Saurabh Sugreev Rupnar</div>
+      <div class="student-name" id="cStudent"></div>
       <div class="course-line">completed the following course on our e-learning platform:</div>
-      <div class="course-title" id="cCourse">Basic Electronics &amp; Semiconductor Devices</div>
+      <div class="course-title" id="cCourse"></div>
       <div class="meta-text">
-        With a workload of <strong id="cWorkload">15 hours 12 minutes</strong><br />
-        Course taken between <span id="cDates">December 2, 2026 and December 18, 2026</span>
+        With a workload of <strong id="cWorkload"></strong><br />
+        Course taken between <span id="cDates"></span>
       </div>
     </div>
 
@@ -156,19 +162,19 @@
         <div class="sig-line"><span id="cDirectorName">Adrian Davies</span> - Executive Director - CoreSera</div>
       </div>
       <div class="sig-block">
-        <div class="sig-script" id="cStudentSig">Saurabh Sugreev Rupnar</div>
+        <div class="sig-script" id="cStudentSig"></div>
         <div class="sig-line">Student signature</div>
       </div>
     </div>
 
     <div class="bottom-bar">
       <div class="disclaimer">
-        This certificate proves the completion of the course described herein on the CoreSera e-learning platform, authenticated by the viewing record of the video lessons and assessments. You can verify its authenticity using the QR code or at <strong id="cVerifyDomain">coresera-verify.vercel.app</strong> using the Certificate ID or Validation Code on this certificate.
+        This certificate proves the completion of the course described herein on the CoreSera e-learning platform, authenticated by the viewing record of the video lessons and assessments. You can verify its authenticity using the QR code or at <strong id="cVerifyDomain"></strong> using the Certificate UID or Validation Code on this certificate.
       </div>
       <div class="validation-box">
         <div class="val-label">VALIDATION CODE</div>
-        <div class="val-code" id="cValCode">3090d8a86be83033c1650c9e53f07exe</div>
-        <div class="val-id" id="cCertId">ID: CRS-2026-EXE-07A9</div>
+        <div class="val-code" id="cValCode"></div>
+        <div class="val-id" id="cCertId"></div>
       </div>
       <div class="qr-block">
         <img id="cQrImg" alt="Verification QR Code" />
@@ -178,87 +184,47 @@
   </div>
 
   <script>
-    const DEFAULT_BASE_URL = "https://coresera-verify.vercel.app";
+    const AUTO_URL = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+      ? window.location.origin
+      : 'https://coresera-verify.vercel.app';
 
-    const CERTIFICATES = {
-      "CRS-2026-EXE-07A9": {
-        id: "CRS-2026-EXE-07A9",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Basic Electronics & Semiconductor Devices",
-        subject: "Elements of Electronics (EXE)",
-        workload: "15 hours 12 minutes",
-        startDate: "December 2, 2026",
-        endDate: "December 18, 2026",
-        validationCode: "3090d8a86be83033c1650c9e53f07exe",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-EM-07B4": {
-        id: "CRS-2026-EM-07B4",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Engineering Mechanics: Statics & Dynamics",
-        subject: "Engineering Mechanics (EM)",
-        workload: "15 hours 30 minutes",
-        startDate: "November 28, 2026",
-        endDate: "December 16, 2026",
-        validationCode: "4182e9b71cd94144d2761d0f64a07em1",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-CHM-07C2": {
-        id: "CRS-2026-CHM-07C2",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Applied Engineering Chemistry & Nanomaterials",
-        subject: "Engineering Chemistry",
-        workload: "15 hours 05 minutes",
-        startDate: "December 1, 2026",
-        endDate: "December 19, 2026",
-        validationCode: "5293f0c82de05255e3872e1a75b07chm",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-CS-07D8": {
-        id: "CRS-2026-CS-07D8",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Communication Skills in Corporate World",
-        subject: "Communication Skills (CS)",
-        workload: "15 hours 20 minutes",
-        startDate: "November 25, 2026",
-        endDate: "December 12, 2026",
-        validationCode: "6304a1d93ef16366f4983f2b86c07cs1",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-LS-07E5": {
-        id: "CRS-2026-LS-07E5",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Professional Life Skills & Personal Effectiveness",
-        subject: "Life Skills",
-        workload: "15 hours 00 minutes",
-        startDate: "November 20, 2026",
-        endDate: "December 10, 2026",
-        validationCode: "7415b2e04fg27477a5094a3c97d07ls1",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-FPL-07F1": {
-        id: "CRS-2026-FPL-07F1",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Fundamentals of C & C++ Programming",
-        subject: "Fundamentals of Programming (FPL)",
-        workload: "15 hours 45 minutes",
-        startDate: "November 22, 2026",
-        endDate: "December 14, 2026",
-        validationCode: "8526c3f15gh38588b6105b4d08e07fpl",
-        director: "Adrian Davies"
-      },
-      "CRS-2026-MTH-07G3": {
-        id: "CRS-2026-MTH-07G3",
-        student: "Saurabh Sugreev Rupnar",
-        course: "Engineering Mathematics: Matrices & Calculus",
-        subject: "Engineering Mathematics",
-        workload: "15 hours 15 minutes",
-        startDate: "November 24, 2026",
-        endDate: "December 15, 2026",
-        validationCode: "9637d4a26hi49699c7216c5e19f07mth",
-        director: "Adrian Davies"
+    const PRESETS = [
+      { code: "EXE", subject: "Elements of Electronics (EXE)", student: "Saurabh Sugreev Rupnar", course: "Basic Electronics & Semiconductor Devices", workload: "15 hours 12 minutes", dates: "December 2, 2026 and December 18, 2026", director: "Adrian Davies" },
+      { code: "EM",  subject: "Engineering Mechanics (EM)", student: "Saurabh Sugreev Rupnar", course: "Engineering Mechanics: Statics & Dynamics", workload: "15 hours 30 minutes", dates: "November 28, 2026 and December 16, 2026", director: "Adrian Davies" },
+      { code: "CHM", subject: "Engineering Chemistry", student: "Saurabh Sugreev Rupnar", course: "Applied Engineering Chemistry & Nanomaterials", workload: "15 hours 05 minutes", dates: "December 1, 2026 and December 19, 2026", director: "Adrian Davies" },
+      { code: "CS",  subject: "Communication Skills (CS)", student: "Saurabh Sugreev Rupnar", course: "Communication Skills in Corporate World", workload: "15 hours 20 minutes", dates: "November 25, 2026 and December 12, 2026", director: "Adrian Davies" },
+      { code: "LS",  subject: "Life Skills", student: "Saurabh Sugreev Rupnar", course: "Professional Life Skills & Personal Effectiveness", workload: "15 hours 00 minutes", dates: "November 20, 2026 and December 10, 2026", director: "Adrian Davies" },
+      { code: "FPL", subject: "Fundamentals of Programming (FPL)", student: "Saurabh Sugreev Rupnar", course: "Fundamentals of C & C++ Programming", workload: "15 hours 45 minutes", dates: "November 22, 2026 and December 14, 2026", director: "Adrian Davies" },
+      { code: "MTH", subject: "Engineering Mathematics", student: "Saurabh Sugreev Rupnar", course: "Engineering Mathematics: Matrices & Calculus", workload: "15 hours 15 minutes", dates: "November 24, 2026 and December 15, 2026", director: "Adrian Davies" }
+    ];
+
+    function generateCodes(subjCode, name, course, workload, dates) {
+      const input = `${subjCode}|${name}|${course}|${workload}|${dates}`.toLowerCase();
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9, h3 = 0x243f6a88, h4 = 0xb7e15162;
+      for (let i = 0; i < input.length; i++) {
+        const ch = input.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 0x01000193);
+        h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+        h3 = Math.imul(h3 ^ (ch * 31), 0xc2b2ae35);
+        h4 = Math.imul(h4 ^ (ch + 17), 0x27d4eb2f);
       }
-    };
+      const hex = [h1, h2, h3, h4].map(h => (h >>> 0).toString(16).padStart(8, '0')).join('');
+      const uid = `CRS-2026-${subjCode}-${hex.slice(0, 4).toUpperCase()}`;
+      return { id: uid, validationCode: hex };
+    }
+
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function saveLocally(cert) {
+      try {
+        const list = JSON.parse(localStorage.getItem('coresera_certs') || '[]').filter(c => c.id !== cert.id);
+        list.unshift(cert);
+        localStorage.setItem('coresera_certs', JSON.stringify(list.slice(0, 50)));
+      } catch {}
+    }
 
     const sel = document.getElementById('courseSelect');
     const inName = document.getElementById('inName');
@@ -266,57 +232,60 @@
     const inWorkload = document.getElementById('inWorkload');
     const inDates = document.getElementById('inDates');
     const inUrl = document.getElementById('inUrl');
-    let activeCert = null;
+    let activePreset = null;
+    let latestVerifyLink = '';
 
     function init() {
-      inUrl.value = DEFAULT_BASE_URL;
-      Object.values(CERTIFICATES).forEach(c => {
+      inUrl.value = AUTO_URL;
+      PRESETS.forEach((p, idx) => {
         const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.subject;
+        opt.value = idx;
+        opt.textContent = p.subject;
         sel.appendChild(opt);
       });
       applyPreset();
     }
 
     function applyPreset() {
-      activeCert = CERTIFICATES[sel.value];
-      inName.value = activeCert.student;
-      inCourse.value = activeCert.course;
-      inWorkload.value = activeCert.workload;
-      inDates.value = activeCert.startDate + ' and ' + activeCert.endDate;
+      activePreset = PRESETS[sel.value];
+      inName.value = activePreset.student;
+      inCourse.value = activePreset.course;
+      inWorkload.value = activePreset.workload;
+      inDates.value = activePreset.dates;
       renderLive();
     }
 
     function renderLive() {
-      if (!activeCert) return;
+      if (!activePreset) return;
       const student = inName.value.trim() || 'Student Name';
       const course = inCourse.value.trim() || 'Course Title';
       const workload = inWorkload.value.trim() || '15 hours';
       const dates = inDates.value.trim() || 'December 2026';
-      const base = (inUrl.value.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
+      const base = (inUrl.value.trim() || AUTO_URL).replace(/\/+$/, '');
+      const director = activePreset.director;
+
+      const { id, validationCode } = generateCodes(activePreset.code, student, course, workload, dates);
 
       document.getElementById('cStudent').textContent = student;
       document.getElementById('cStudentSig').textContent = student;
       document.getElementById('cCourse').textContent = course;
       document.getElementById('cWorkload').textContent = workload;
       document.getElementById('cDates').textContent = dates;
-      document.getElementById('cDirectorSig').textContent = activeCert.director;
-      document.getElementById('cDirectorName').textContent = activeCert.director;
-      document.getElementById('cValCode').textContent = activeCert.validationCode;
-      document.getElementById('cCertId').textContent = 'ID: ' + activeCert.id;
+      document.getElementById('cDirectorSig').textContent = director;
+      document.getElementById('cDirectorName').textContent = director;
+      document.getElementById('cValCode').textContent = validationCode;
+      document.getElementById('cCertId').textContent = 'UID: ' + id;
       document.getElementById('cVerifyDomain').textContent = base.replace(/^https?:\/\//, '');
 
-      const params = new URLSearchParams({
-        id: activeCert.id,
-        n: student,
-        c: course,
-        w: workload,
-        d: dates,
-        v: activeCert.validationCode
-      });
-      const verifyLink = base + '/?' + params.toString();
-      document.getElementById('cQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(verifyLink);
+      saveLocally({ id, student, course, workload, dates, validationCode, director });
+
+      const payload = encodePayload({ id, n: student, c: course, w: workload, d: dates, v: validationCode, dir: director });
+      latestVerifyLink = base + '/?data=' + encodeURIComponent(payload);
+      document.getElementById('cQrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(latestVerifyLink);
+    }
+
+    function testVerify() {
+      if (latestVerifyLink) window.open(latestVerifyLink, '_blank');
     }
 
     window.addEventListener('DOMContentLoaded', init);
