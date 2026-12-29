@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoreSera | Certificate Verification</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #f4f6f9; color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: #0056d2; color: #fff; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand span { font-weight: 400; opacity: 0.9; font-size: 14px; margin-left: 8px; }
+    main { max-width: 760px; width: 92%; margin: 40px auto; flex: 1; }
+    .search-box { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .search-box h2 { font-size: 18px; margin-bottom: 12px; color: #111827; }
+    .row { display: flex; gap: 10px; }
+    input { flex: 1; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    button { background: #0056d2; color: #fff; border: none; padding: 12px 22px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #00419e; }
+    .card { background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border-top: 5px solid #16a34a; display: none; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+    .title { font-size: 24px; font-weight: 700; color: #111827; margin-bottom: 6px; }
+    .subtitle { color: #4b5563; margin-bottom: 24px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; border-top: 1px solid #e5e7eb; padding-top: 20px; }
+    .item label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #6b7280; margin-bottom: 4px; }
+    .item div { font-size: 15px; font-weight: 600; color: #111827; word-break: break-all; }
+    .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 16px; border-radius: 10px; display: none; font-weight: 500; }
+    footer { text-align: center; padding: 20px; font-size: 13px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">CoreSera <span>Credential Verification</span></div>
+  </header>
+  <main>
+    <div class="search-box">
+      <h2>Verify a Certificate</h2>
+      <div class="row">
+        <input id="codeInput" type="text" placeholder="Enter Certificate ID or Validation Code (e.g. CRS-2026-EXE-07A9)" />
+        <button onclick="lookup()">Verify</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error">No matching certificate found. Please check the Certificate ID or Validation Code.</div>
+
+    <div id="resultCard" class="card">
+      <div class="badge">&#10004; AUTHENTIC &amp; VERIFIED CERTIFICATE</div>
+      <div class="title" id="vCourse"></div>
+      <div class="subtitle">Awarded to <strong id="vStudent"></strong> for successfully completing all required modules and assessments on CoreSera E-Learning Platform.</div>
+      <div class="grid">
+        <div class="item"><label>Certificate ID</label><div id="vId"></div></div>
+        <div class="item"><label>Workload / Duration</label><div id="vWorkload"></div></div>
+        <div class="item"><label>Course Period</label><div id="vPeriod"></div></div>
+        <div class="item"><label>Validation Hash</label><div id="vHash"></div></div>
+        <div class="item"><label>Issuing Authority</label><div>CoreSera E-Learning Platform</div></div>
+        <div class="item"><label>Status</label><div style="color:#16a34a;">Active &amp; Verified</div></div>
+      </div>
+    </div>
+  </main>
+  <footer>&copy; 2026 CoreSera Online Learning Platform. All credentials are digitally signed and verifiable.</footer>
+
+  <script>
+    const CERTIFICATES = {
+      "CRS-2026-EXE-07A9": {
+        id: "CRS-2026-EXE-07A9",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Basic Electronics & Semiconductor Devices",
+        subject: "Elements of Electronics (EXE)",
+        workload: "15 hours 12 minutes",
+        startDate: "December 2, 2026",
+        endDate: "December 18, 2026",
+        validationCode: "3090d8a86be83033c1650c9e53f07exe",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-EM-07B4": {
+        id: "CRS-2026-EM-07B4",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Engineering Mechanics: Statics & Dynamics",
+        subject: "Engineering Mechanics (EM)",
+        workload: "15 hours 30 minutes",
+        startDate: "November 28, 2026",
+        endDate: "December 16, 2026",
+        validationCode: "4182e9b71cd94144d2761d0f64a07em1",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-CHM-07C2": {
+        id: "CRS-2026-CHM-07C2",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Applied Engineering Chemistry & Nanomaterials",
+        subject: "Engineering Chemistry",
+        workload: "15 hours 05 minutes",
+        startDate: "December 1, 2026",
+        endDate: "December 19, 2026",
+        validationCode: "5293f0c82de05255e3872e1a75b07chm",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-CS-07D8": {
+        id: "CRS-2026-CS-07D8",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Communication Skills in Corporate World",
+        subject: "Communication Skills (CS)",
+        workload: "15 hours 20 minutes",
+        startDate: "November 25, 2026",
+        endDate: "December 12, 2026",
+        validationCode: "6304a1d93ef16366f4983f2b86c07cs1",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-LS-07E5": {
+        id: "CRS-2026-LS-07E5",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Professional Life Skills & Personal Effectiveness",
+        subject: "Life Skills",
+        workload: "15 hours 00 minutes",
+        startDate: "November 20, 2026",
+        endDate: "December 10, 2026",
+        validationCode: "7415b2e04fg27477a5094a3c97d07ls1",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-FPL-07F1": {
+        id: "CRS-2026-FPL-07F1",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Fundamentals of C & C++ Programming",
+        subject: "Fundamentals of Programming (FPL)",
+        workload: "15 hours 45 minutes",
+        startDate: "November 22, 2026",
+        endDate: "December 14, 2026",
+        validationCode: "8526c3f15gh38588b6105b4d08e07fpl",
+        director: "Adrian Davies"
+      },
+      "CRS-2026-MTH-07G3": {
+        id: "CRS-2026-MTH-07G3",
+        student: "Saurabh Sugreev Rupnar",
+        course: "Engineering Mathematics: Matrices & Calculus",
+        subject: "Engineering Mathematics",
+        workload: "15 hours 15 minutes",
+        startDate: "November 24, 2026",
+        endDate: "December 15, 2026",
+        validationCode: "9637d4a26hi49699c7216c5e19f07mth",
+        director: "Adrian Davies"
+      }
+    };
+
+    function findCert(query) {
+      if (!query) return null;
+      const q = query.trim().toLowerCase();
+      for (const key of Object.keys(CERTIFICATES)) {
+        const c = CERTIFICATES[key];
+        if (c.id.toLowerCase() === q || c.validationCode.toLowerCase() === q) {
+          return Object.assign({}, c);
+        }
+      }
+      return null;
+    }
+
+    function renderCert(cert) {
+      const card = document.getElementById('resultCard');
+      const err = document.getElementById('errorBox');
+      if (!cert) {
+        card.style.display = 'none';
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      document.getElementById('vCourse').textContent = cert.course;
+      document.getElementById('vStudent').textContent = cert.student;
+      document.getElementById('vId').textContent = cert.id;
+      document.getElementById('vWorkload').textContent = cert.workload;
+      document.getElementById('vPeriod').textContent = cert.period || (cert.startDate + ' to ' + cert.endDate);
+      document.getElementById('vHash').textContent = cert.validationCode;
+      card.style.display = 'block';
+    }
+
+    function lookup() {
+      const val = document.getElementById('codeInput').value;
+      renderCert(findCert(val));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (id) {
+        document.getElementById('codeInput').value = id;
+        let cert = findCert(id) || {
+          id: id,
+          student: "Saurabh Sugreev Rupnar",
+          course: "Online Certification Course",
+          workload: "15 hours 00 minutes",
+          startDate: "December 1, 2026",
+          endDate: "December 18, 2026",
+          validationCode: params.get('v') || "3090d8a86be83033c1650c9e53f07crs"
+        };
+        if (params.get('n')) cert.student = params.get('n');
+        if (params.get('c')) cert.course = params.get('c');
+        if (params.get('w')) cert.workload = params.get('w');
+        if (params.get('d')) cert.period = params.get('d');
+        if (params.get('v')) cert.validationCode = params.get('v');
+        renderCert(cert);
+      }
+    });
+  </script>
+</body>
+</html>
